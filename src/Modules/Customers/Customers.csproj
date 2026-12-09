@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<ItemGroup>
+		<PackageReference Include="Sharpwork.Common" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Customers.Contracts\Customers.Contracts.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Customers.Tests" />
+		<InternalsVisibleTo Include="Host.IntegrationTests" />
+		<InternalsVisibleTo Include="DynamicProxyGenAssembly2" />
+	</ItemGroup>
+
+</Project>

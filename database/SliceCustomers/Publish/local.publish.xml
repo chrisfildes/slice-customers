@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Publish options for the docker compose SQL Server. Used by scripts/deploy-db.sh and scripts/deploy-db.ps1,
+which pass the target connection string from .env, so this tracked file holds no password.
+Options: https://learn.microsoft.com/sql/tools/sqlpackage/sqlpackage-publish
+-->
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+	<PropertyGroup>
+		<ProfileVersionNumber>1</ProfileVersionNumber>
+		<!-- Local data is disposable; keep this True for shared environments -->
+		<BlockOnPossibleDataLoss>False</BlockOnPossibleDataLoss>
+		<IncludeCompositeObjects>True</IncludeCompositeObjects>
+	</PropertyGroup>
+</Project>

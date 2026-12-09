@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.Build.Sql/2.3.0">
+
+	<!--
+		SDK-style SQL project: `dotnet build` produces bin/<Configuration>/SliceCustomers.dacpac on Windows, macOS and Linux.
+		Layout: one folder per module schema, Security/ for schemas,
+		Scripts/ for pre/post-deployment. Every .sql file outside Scripts/ is part of the model automatically.
+	-->
+
+	<PropertyGroup>
+		<Name>SliceCustomers</Name>
+		<DSP>Microsoft.Data.Tools.Schema.Sql.Sql160DatabaseSchemaProvider</DSP>
+		<ModelCollation>1033, CI</ModelCollation>
+		<!-- Readers use row versions instead of shared locks, so the outbox poll can't deadlock with
+		     another instance's claim UPDATE (and app reads don't block writers). Applied on publish. -->
+		<ReadCommittedSnapshot>True</ReadCommittedSnapshot>
+		<!-- Not a .NET assembly; opt out of settings inherited from Directory.Build.props -->
+		<ImplicitUsings>disable</ImplicitUsings>
+		<Nullable>disable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- Deployment scripts are not schema objects; the masters pull the others in with :r -->
+		<Build Remove="Scripts\**" />
+		<PreDeploy Include="Scripts\PreDeployment\0000_Pre_Master.sql" />
+		<PostDeploy Include="Scripts\PostDeployment\0000_Master.sql" />
+		<None Include="Scripts\**\*.sql" Exclude="Scripts\PreDeployment\0000_Pre_Master.sql;Scripts\PostDeployment\0000_Master.sql" />
+		<None Include="Publish\*.publish.xml" />
+	</ItemGroup>
+
+</Project>

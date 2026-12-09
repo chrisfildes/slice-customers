@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+		<PackageReference Include="Microsoft.SqlServer.DacFx" />
+		<PackageReference Include="Testcontainers.MsSql" />
+		<PackageReference Include="Testcontainers.RabbitMq" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\src\Host\Host.csproj" />
+		<!-- Build order only: the fixture deploys this project's dacpac into the SQL Server Testcontainer -->
+		<ProjectReference Include="..\..\database\SliceCustomers\SliceCustomers.sqlproj"
+		                  ReferenceOutputAssembly="false"
+		                  SkipGetTargetFrameworkProperties="true" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+			<_Parameter1>DacpacPath</_Parameter1>
+			<_Parameter2>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', '..', 'database', 'SliceCustomers', 'bin', '$(Configuration)', 'SliceCustomers.dacpac'))</_Parameter2>
+		</AssemblyAttribute>
+	</ItemGroup>
+
+</Project>

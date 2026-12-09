@@ -1,0 +1,9 @@
+**/bin/
+**/obj/
+.git/
+tests/
+docs/
+# Local settings never go into an image
+.env
+**/appsettings.*.local.json
+**/appsettings.*.local.example.json

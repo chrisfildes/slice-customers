@@ -1,0 +1,53 @@
+# Local development infrastructure. Every password comes from .env, which is git-ignored.
+# Run scripts/init-local.sh (or .ps1) once to create .env and the local app settings.
+# Ports are published on loopback only, so nothing is reachable from the network.
+name: slice-customers
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    # SQL Server images are amd64-only; on Apple Silicon this runs under Rosetta emulation
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Run scripts/init-local.sh to create .env}"
+    ports:
+      - "127.0.0.1:${SQL_PORT:-1433}:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    environment:
+      # The built-in guest user only accepts connections from inside the container
+      RABBITMQ_DEFAULT_USER: "${RABBITMQ_USER:?Run scripts/init-local.sh to create .env}"
+      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD:?Run scripts/init-local.sh to create .env}"
+    ports:
+      - "127.0.0.1:${RABBITMQ_PORT:-5672}:5672"                  # AMQP
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"     # management UI (sign in with the .env user)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # Local-only OpenTelemetry receiver and viewer for traces, metrics and logs: http://localhost:18888
+  # Anonymous access is fine because every port is published on loopback only.
+  aspire-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6
+    environment:
+      ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+    ports:
+      - "127.0.0.1:18888:18888"   # dashboard UI
+      - "127.0.0.1:4317:18889"    # OTLP/gRPC (the Host's local endpoint: http://localhost:4317)
+      - "127.0.0.1:4318:18890"    # OTLP/HTTP
+
+volumes:
+  sqlserver-data:

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- What other modules may use: integration events and public read interfaces. Other modules reference this project, never Customers. -->
+
+	<ItemGroup>
+		<PackageReference Include="Sharpwork.Common" />
+	</ItemGroup>
+
+</Project>

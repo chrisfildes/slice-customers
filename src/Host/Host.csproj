@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<PropertyGroup>
+		<AssemblyName>ApiHost</AssemblyName>
+		<RootNamespace>ApiHost</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- Local settings are read from the project folder only. They never go to bin/, a publish folder or an image. -->
+		<Content Update="appsettings.*.local.json;appsettings.*.local.example.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+		<PackageReference Include="Sharpwork.Common" />
+		<PackageReference Include="Scalar.AspNetCore" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.Http" />
+		<PackageReference Include="OpenTelemetry.Instrumentation.SqlClient" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Modules: one ProjectReference for each module (not its Contracts project) -->
+		<ProjectReference Include="..\Modules\Customers\Customers.csproj" />
+	</ItemGroup>
+
+</Project>

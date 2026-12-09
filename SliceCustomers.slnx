@@ -1,0 +1,28 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="docker-compose.yml" />
+    <File Path="global.json" />
+    <File Path="nuget.config" />
+  </Folder>
+  <Folder Name="/database/">
+    <!-- The .slnx reader doesn't know the SQL project type and would skip it; force it into solution builds -->
+    <Project Path="database/SliceCustomers/SliceCustomers.sqlproj">
+      <Build Project="true" />
+    </Project>
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Host/Host.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/Customers.Contracts/Customers.Contracts.csproj" />
+    <Project Path="src/Modules/Customers/Customers.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <File Path="tests/Directory.Build.props" />
+    <Project Path="tests/Customers.Tests/Customers.Tests.csproj" />
+    <Project Path="tests/Host.IntegrationTests/Host.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

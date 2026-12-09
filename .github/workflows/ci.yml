@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      # Restoring Sharpwork.Common from GitHub Packages needs read:packages.
+      # PACKAGES_TOKEN: a classic personal access token with only read:packages (repository secret).
+      # Without it, the job token works only if the package grants this repository Actions access.
+      GITHUB_PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore SliceCustomers.slnx
+      - run: dotnet build SliceCustomers.slnx --no-restore -c Release
+      - run: dotnet format SliceCustomers.slnx --verify-no-changes --no-restore
+      - name: Test (a hung run fails after 20 minutes and saves a hang log and dump)
+        run: dotnet test --solution SliceCustomers.slnx --no-build -c Release --results-directory TestResults -- --hangdump --hangdump-timeout 20m --hangdump-type Mini
+      - name: Upload hang log and dump
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hang-dumps
+          path: TestResults/**/*_hang.*
+          if-no-files-found: ignore
