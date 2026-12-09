@@ -1,3 +1,4 @@
+using Customers.Features.Customers.GetCustomer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -30,7 +31,7 @@ internal sealed class CreateCustomerEndpoint : IEndpoint
     {
         var result = await handler.Handle(new CreateCustomerCommand(request.Name, request.Email), stopToken);
 
-        return result.Match(id => Results.Created($"/{FeatureConstants.FeatureBaseUrl}/{id}", new { id }),
+        return result.Match(id => Results.CreatedAtRoute(GetCustomerEndpoint.RouteName, new { customerId = id }, new { id }),
                             r => ApiResults.Problem(r));
     }
 
